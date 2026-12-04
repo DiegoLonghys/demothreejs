@@ -1,0 +1,42 @@
+# Three.js Course Base
+
+Base minimale Vite + Three.js per il corso "Three.js per il 3D nei siti web".
+
+## Comandi
+
+```bash
+npm install     # installa le dipendenze
+npm run dev     # dev server con hot reload
+npm run build   # build di produzione in dist/
+npm run preview # anteprima della build
+```
+
+## Struttura
+
+```
+.
+├── index.html            # entry HTML + canvas
+├── docs/                 # appunti e roadmap (locale, ignorata da Git)
+├── public/
+│   └── models/           # asset glTF/GLB, texture, HDRI (serviti da /)
+└── src/
+    ├── main.js           # bootstrap: scene graph, loop, resize
+    ├── style.css
+    ├── core/
+    │   ├── scene.js      # Scene
+    │   ├── camera.js     # PerspectiveCamera
+    │   └── renderer.js   # WebGLRenderer + pixel ratio + ombre
+    └── objects/
+        ├── lights.js     # AmbientLight + DirectionalLight
+        ├── demoMesh.js   # mesh con MeshStandardMaterial
+        └── ground.js     # piano che riceve le ombre
+```
+
+## Pacchetti
+
+- `three` — libreria 3D
+- `vite` — dev server e bundler (devDependency)
+
+## Prossimi passi
+
+Vedi `docs/ROADMAP.md` per il percorso di studio con checklist (cartella locale, ignorata da Git).
