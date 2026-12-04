@@ -1,0 +1,245 @@
+# Scena "Frozen" — Roadmap di costruzione
+
+Obiettivo: una scena 3D in un luogo gelido, con un personaggio 3D (umano o gatto),
+interattiva, performante e integrabile in un sito.
+
+Come usarla:
+
+- Una fase alla volta. Spunta i task man mano.
+- Non passare alla fase successiva finché la scena non gira senza errori in console.
+- Ogni fase indica **file da toccare** e **comandi** da eseguire.
+
+---
+
+## Fase 0 — Strumenti e fondamenta
+
+- [x] Installare un pannello di debug: `lil-gui`
+- [x] Installare un misuratore FPS: `stats-gl` (o `stats.js`)
+- [ ] Creare `src/config.js` con costanti (colori, camera, path asset, qualità)
+- [ ] Creare `src/utils/dispose.js` (liberare geometrie/materiali/texture)
+- [ ] Aggiungere un pannello debug in `src/ui/debug.js`
+- [ ] Capire il loop: `setAnimationLoop`, `Clock`, `delta`
+
+Comandi:
+
+```bash
+npm i lil-gui
+npm i stats-gl
+```
+
+File:
+
+```
+src/config.js
+src/ui/debug.js
+src/utils/dispose.js
+```
+
+---
+
+## Fase 1 — Architettura scalabile
+
+Da 5 file piccoli a un sistema di moduli. `main.js` diventa solo l'orchestratore.
+
+- [ ] Estrarre un `loop.js` con `update(delta)` e lista di sistemi
+- [ ] Estrarre `resize.js` (camera + renderer + composer)
+- [ ] Creare un `AssetManager` / `manifest.js` per i caricamenti
+- [ ] Gestire il caricamento asincrono (loading screen, progress)
+- [ ] Separare `scene` / `world` / `character` / `interaction` / `ui`
+- [ ] Verificare che il resize non deformi la scena
+
+Struttura target:
+
+```
+src/
+├── main.js
+├── config.js
+├── core/
+│   ├── scene.js
+│   ├── camera.js
+│   ├── renderer.js
+│   ├── loop.js
+│   ├── resize.js
+│   ├── controls.js
+│   └── postprocessing.js
+├── world/
+│   ├── environment.js   # sky, fog, HDRI
+│   ├── lights.js
+│   ├── terrain.js       # neve/ghiaccio
+│   ├── snow.js          # particelle
+│   ├── ice.js
+│   └── props.js         # rocce, pini, montagne
+├── character/
+│   ├── loader.js
+│   ├── character.js
+│   └── animations.js
+├── interaction/
+│   ├── pointer.js       # raycasting
+│   └── keyboard.js
+├── assets/
+│   └── manifest.js
+├── ui/
+│   ├── loading.js
+│   └── debug.js
+└── utils/
+    └── dispose.js
+```
+
+---
+
+## Fase 2 — Ambiente gelido
+
+Qui nasce il "look" della scena.
+
+- [ ] Palette invernale e direzione artistica (blu/ciano, cieli cupi, luce radente)
+- [ ] Sky: `Sky` addon oppure HDRI con `RGBELoader` + `PMREMGenerator`
+- [ ] Nebbia: `FogExp2` per profondità e atmosfera
+- [ ] Luci: `HemisphereLight` + `DirectionalLight` (sole basso) + ombre
+- [ ] Terreno innevato: `PlaneGeometry` con displacement o texture di neve
+- [ ] Materiale neve: `MeshStandardMaterial`/`MeshPhysicalMaterial` (roughness, sparkle)
+- [ ] Ghiaccio: `MeshPhysicalMaterial` con `transmission`, `thickness`, `envMap`
+- [ ] Props: montagne, rocce, pini (modelli low-poly o instancing)
+- [ ] Neve che cade: `Points` o `InstancedMesh` + vento
+- [ ] Postprocessing: `EffectComposer`, bloom, vignette, color grading, SMAA
+- [ ] Reflex/ice reflection opzionale (`Reflector` o SSR)
+
+Comandi:
+
+```bash
+npm run dev
+```
+
+Nessun pacchetto extra: gli addon sono dentro `three/addons/*`.
+
+File:
+
+```
+src/world/environment.js
+src/world/lights.js
+src/world/terrain.js
+src/world/snow.js
+src/world/ice.js
+src/world/props.js
+src/core/postprocessing.js
+```
+
+---
+
+## Fase 3 — Personaggio 3D (umano o gatto)
+
+- [ ] Scegliere il modello e verificarne la licenza
+  - Umano: Ready Player Me, Mixamo
+  - Gatto/animale: Quaternius, Poly Pizza, Sketchfab
+  - Custom: Blender + export glTF
+- [ ] Mettere i file in `public/models/`
+- [ ] Caricare con `GLTFLoader` (+ `DRACOLoader`, `MeshoptDecoder`, `KTX2Loader` se compresso)
+- [ ] Posizionare, scalare e orientare il personaggio
+- [ ] Abilitare ombre (`castShadow` / `receiveShadow`)
+- [ ] Animazioni con `AnimationMixer` (idle, walk, run)
+- [ ] Movimento con tastiera + camera che segue
+- [ ] (Opzionale) fisica con Rapier o cannon-es
+
+Comandi:
+
+```bash
+# esempio di installazione (solo se userai la fisica)
+npm i @dimforge/rapier3d-compat
+```
+
+File:
+
+```
+src/character/loader.js
+src/character/character.js
+src/character/animations.js
+src/interaction/keyboard.js
+```
+
+---
+
+## Fase 4 — Interazione e pannello comandi
+
+- [ ] `OrbitControls` per esplorare la scena
+- [ ] Raycasting: hover e click sugli oggetti
+- [ ] Camera scroll-driven (reveal della scena)
+- [ ] Pannello `lil-gui` con i comandi live:
+  - [ ] intensità neve e vento
+  - [ ] densità nebbia
+  - [ ] intensità sole / ora del giorno
+  - [ ] qualità postprocessing
+  - [ ] preset: `day` / `night` / `storm`
+- [ ] Scorciatoie da tastiera per il debug (es. `H` nasconde UI)
+
+File:
+
+```
+src/core/controls.js
+src/interaction/pointer.js
+src/ui/debug.js
+src/config.js
+```
+
+---
+
+## Fase 5 — Performance e compatibilità
+
+- [ ] Cap `devicePixelRatio` a 2 (già presente) e qualità adattiva
+- [ ] `InstancedMesh` per neve, alberi, rocce
+- [ ] LOD e frustum culling
+- [ ] Texture compresse (KTX2) e mesh compresse (Draco/meshopt)
+- [ ] `dispose()` di geometrie, materiali, texture, renderer
+- [ ] Pausa del loop fuori viewport (`IntersectionObserver`)
+- [ ] Test su mobile (touch, resize, batteria, GPU deboli)
+- [ ] Fallback non-WebGL (immagine/video statico)
+- [ ] Rispetto di `prefers-reduced-motion`
+
+---
+
+## Fase 6 — Integrazione e deploy
+
+- [ ] Loading screen con progress reale
+- [ ] Overlay HTML accessibile sopra il canvas
+- [ ] Integrazione in una pagina/sito esistente
+- [ ] Build e controllo peso bundle
+- [ ] Deploy (Netlify, Vercel, GitHub Pages)
+- [ ] (Dopo) versione React Three Fiber se il sito usa React
+
+---
+
+## Fase 7 — Extra (facoltativi)
+
+- [ ] Orme nella neve / deformazione del terreno
+- [ ] Ciclo giorno/notte con ombre dinamiche
+- [ ] Audio ambientale (vento)
+- [ ] Personaggio che reagisce al mouse
+- [ ] Effetti atmosferici avanzati (SSR, god rays, depth of field)
+- [ ] Scena multi-camera (cinematografica vs esplorazione)
+
+---
+
+## Pacchetti consigliati
+
+| Pacchetto | Uso | Quando |
+| --- | --- | --- |
+| `three` | motore 3D | già installato |
+| `lil-gui` | pannello comandi/debug | Fase 0 |
+| `stats-gl` | FPS/performance | Fase 0 |
+| `@dimforge/rapier3d-compat` | fisica | Fase 3 (opzionale) |
+| `cannon-es` | fisica alternativa | Fase 3 (opzionale) |
+| `postprocessing` (pmndrs) | effetti avanzati | Fase 2 (solo se serve) |
+| `@react-three/fiber` | integrazione React | Fase 6 (opzionale) |
+
+## Comandi ricorrenti
+
+```bash
+npm run dev      # sviluppo con hot reload
+npm run build    # build di produzione
+npm run preview  # anteprima build
+```
+
+## Metriche per considerare una fase "fatta"
+
+- Nessun errore/warning in console
+- 60 fps su desktop, almeno 30 su mobile di riferimento
+- Nessuna memoria che cresce nel tempo (dispose corretto)
+- La scena regge il resize e il cambio di qualità
