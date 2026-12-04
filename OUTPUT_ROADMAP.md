@@ -11,29 +11,71 @@ Come usarla:
 
 ---
 
-## Fase 0 — Strumenti e fondamenta
+## Fase 0 — Strumenti e fondamenta ✅
 
 - [x] Installare un pannello di debug: `lil-gui`
-- [x] Installare un misuratore FPS: `stats-gl` (o `stats.js`)
-- [ ] Creare `src/config.js` con costanti (colori, camera, path asset, qualità)
-- [ ] Creare `src/utils/dispose.js` (liberare geometrie/materiali/texture)
-- [ ] Aggiungere un pannello debug in `src/ui/debug.js`
-- [ ] Capire il loop: `setAnimationLoop`, `Clock`, `delta`
+- [x] Installare un misuratore FPS: `stats-js` (in alternativa `stats-gl`)
+- [x] Creare `src/config.js` con costanti (colori, camera, path asset, qualità)
+- [x] Creare `src/utils/dispose.js` (liberare geometrie/materiali/texture)
+- [x] Aggiungere un pannello debug in `src/ui/debug.js`
+- [x] Capire il loop: `setAnimationLoop`, `Timer`, `delta`
 
 Comandi:
 
 ```bash
 npm i lil-gui
-npm i stats-gl
+npm i stats-js
 ```
 
-File:
+File creati:
 
 ```
 src/config.js
 src/ui/debug.js
 src/utils/dispose.js
 ```
+
+### Cosa è stato creato e come è collegato
+
+- **`src/config.js`** — un unico oggetto `CONFIG` con sfondo, camera, renderer,
+  luci, materiali e `assets.basePath`. I moduli in `core/` e `objects/` leggono
+  da qui: cambiare colore o FOV non richiede più toccare 5 file.
+- **`src/utils/dispose.js`** — `disposeObject()`, `disposeMaterial()`,
+  `disposeRenderer()`. Non serve ancora, ma lo userai quando rimuovi o sostituisci
+  modelli (Fase 1 e Fase 5).
+- **`src/ui/debug.js`** — crea il pannello `lil-gui` (auto-rotate, intensità sole,
+  ombre, wireframe, pixel ratio, colore sfondo, FOV) e il pannello FPS `stats-js`.
+  Restituisce `{ stats, gui, params }`: `params` è lo stato condiviso con il loop.
+- **`src/main.js`** — collega tutto: `Timer` per il tempo, `stats.begin/end`
+  attorno al render, e il loop legge `params.autoRotate` dal pannello.
+
+### Il loop, in breve
+
+```js
+const timer = new Timer();
+timer.connect(document);
+
+function tick(timestamp) {
+  timer.update(timestamp);
+
+  const delta = timer.getDelta();
+
+  demoMesh.rotation.y += delta * 0.6;
+
+  stats.begin();
+  renderer.render(scene, camera);
+  stats.end();
+}
+
+renderer.setAnimationLoop(tick);
+```
+
+- `setAnimationLoop` chiama `tick` a ogni frame e passa il `timestamp`.
+- `timer.update(timestamp)` va chiamato **una volta per frame**, prima di leggere il tempo.
+- `getDelta()` = secondi dall'ultimo frame: usalo per muovere le cose a velocità
+  costante, indipendente dagli FPS.
+- `getElapsed()` = secondi dall'avvio: comodo per animazioni cicliche.
+- `Timer.connect(document)` evita salti enormi quando torni sulla tab.
 
 ---
 
@@ -223,7 +265,7 @@ src/config.js
 | --- | --- | --- |
 | `three` | motore 3D | già installato |
 | `lil-gui` | pannello comandi/debug | Fase 0 |
-| `stats-gl` | FPS/performance | Fase 0 |
+| `stats-js` | FPS/performance | Fase 0 (installato) |
 | `@dimforge/rapier3d-compat` | fisica | Fase 3 (opzionale) |
 | `cannon-es` | fisica alternativa | Fase 3 (opzionale) |
 | `postprocessing` (pmndrs) | effetti avanzati | Fase 2 (solo se serve) |

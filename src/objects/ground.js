@@ -1,11 +1,13 @@
 import { Mesh, MeshStandardMaterial, PlaneGeometry } from "three";
+import { CONFIG } from "../config.js";
 
 export function createGround() {
+  const { color, roughness } = CONFIG.materials.ground;
   const geometry = new PlaneGeometry(20, 20);
 
   const material = new MeshStandardMaterial({
-    color: "#34347d",
-    roughness: 1,
+    color,
+    roughness,
   });
 
   const ground = new Mesh(geometry, material);

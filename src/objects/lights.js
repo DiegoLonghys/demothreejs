@@ -1,12 +1,21 @@
 import { AmbientLight, DirectionalLight } from "three";
+import { CONFIG } from "../config.js";
 
 export function createLights() {
-  const ambient = new AmbientLight(0xffffff, 0.6);
+  const { ambient, directional } = CONFIG.lights;
 
-  const directional = new DirectionalLight(0xffffff, 2.5);
-  directional.position.set(3, 5, 2);
-  directional.castShadow = true;
-  directional.shadow.mapSize.set(1024, 1024);
+  const ambientLight = new AmbientLight(ambient.color, ambient.intensity);
 
-  return { ambient, directional };
+  const directionalLight = new DirectionalLight(
+    directional.color,
+    directional.intensity
+  );
+  directionalLight.position.fromArray(directional.position);
+  directionalLight.castShadow = true;
+  directionalLight.shadow.mapSize.set(
+    directional.shadowMapSize,
+    directional.shadowMapSize
+  );
+
+  return { ambient: ambientLight, directional: directionalLight };
 }

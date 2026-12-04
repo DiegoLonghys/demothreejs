@@ -1,15 +1,18 @@
 import { PerspectiveCamera } from 'three'
+import { CONFIG } from '../config.js'
 
 export function createCamera() {
+  const { fov, near, far, position, target } = CONFIG.camera
+
   const camera = new PerspectiveCamera(
-    45,
+    fov,
     window.innerWidth / window.innerHeight,
-    0.1,
-    100
+    near,
+    far
   )
 
-  camera.position.set(3, 2, 3)
-  camera.lookAt(0, 0, 0)
+  camera.position.fromArray(position)
+  camera.lookAt(...target)
 
   return camera
 }
