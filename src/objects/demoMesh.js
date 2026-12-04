@@ -1,9 +1,8 @@
 import { BoxGeometry, Mesh, MeshStandardMaterial } from "three";
 import { CONFIG } from "../config.js";
 
-export function createDemoMesh() {
+export function createDemoMesh(geometry = new BoxGeometry(1, 1, 1)) {
   const { color, roughness, metalness } = CONFIG.materials.demoMesh;
-  const geometry = new BoxGeometry(1, 1, 1);
 
   const material = new MeshStandardMaterial({
     color,

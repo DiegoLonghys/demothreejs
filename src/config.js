@@ -3,7 +3,7 @@ export const CONFIG = {
     background: "#0b0b0f",
   },
   camera: {
-    fov: 45,
+    fov: 100,
     near: 0.1,
     far: 100,
     position: [3, 2, 3],

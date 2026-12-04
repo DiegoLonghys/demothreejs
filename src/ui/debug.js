@@ -1,21 +1,35 @@
 import GUI from "lil-gui";
 import Stats from "stats-js";
 
-export function createDebugUI({ renderer, scene, camera, directional, mesh }) {
+export function createDebugUI({
+  renderer,
+  scene,
+  camera,
+  directional,
+  getMesh,
+  objectOptions,
+  onObjectChange,
+}) {
   const stats = new Stats();
   stats.showPanel(0);
   document.body.appendChild(stats.dom);
 
   const params = {
     autoRotate: true,
+    object: "torus",
     shadows: renderer.shadowMap.enabled,
     sunIntensity: directional.intensity,
-    wireframe: mesh.material.wireframe,
+    wireframe: getMesh().material.wireframe,
     pixelRatio: renderer.getPixelRatio(),
     background: `#${scene.background.getHexString()}`,
   };
 
   const gui = new GUI({ title: "Frozen · debug" });
+
+  gui
+    .add(params, "object", objectOptions)
+    .name("Oggetto")
+    .onChange(onObjectChange);
 
   const animation = gui.addFolder("Animazione");
   animation.add(params, "autoRotate").name("Auto rotate");
@@ -39,7 +53,7 @@ export function createDebugUI({ renderer, scene, camera, directional, mesh }) {
     .add(params, "wireframe")
     .name("Wireframe")
     .onChange((value) => {
-      mesh.material.wireframe = value;
+      getMesh().material.wireframe = value;
     });
 
   const rendering = gui.addFolder("Rendering");

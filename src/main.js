@@ -5,8 +5,16 @@ import { createCamera } from "./core/camera.js";
 import { createRenderer } from "./core/renderer.js";
 import { createLights } from "./objects/lights.js";
 import { createDemoMesh } from "./objects/demoMesh.js";
+import { createTorusMesh } from "./objects/torusMesh.js";
+import {
+  createConeMesh,
+  createCylinderMesh,
+  createIcosahedronMesh,
+  createSphereMesh,
+} from "./objects/primitiveMeshes.js";
 import { createGround } from "./objects/ground.js";
 import { createDebugUI } from "./ui/debug.js";
+import { disposeObject } from "./utils/dispose.js";
 
 const canvas = document.querySelector("#webgl");
 
@@ -17,7 +25,15 @@ const renderer = createRenderer(canvas);
 const { ambient, directional } = createLights();
 scene.add(ambient, directional);
 
-const demoMesh = createDemoMesh();
+const objectFactories = {
+  box: createDemoMesh,
+  torus: createTorusMesh,
+  sphere: createSphereMesh,
+  cone: createConeMesh,
+  cylinder: createCylinderMesh,
+  icosahedron: createIcosahedronMesh,
+};
+let demoMesh = createTorusMesh();
 scene.add(demoMesh, createGround());
 
 const { stats, params } = createDebugUI({
@@ -25,7 +41,23 @@ const { stats, params } = createDebugUI({
   scene,
   camera,
   directional,
-  mesh: demoMesh,
+  getMesh: () => demoMesh,
+  objectOptions: {
+    Box: "box",
+    Torus: "torus",
+    Sphere: "sphere",
+    Cone: "cone",
+    Cylinder: "cylinder",
+    Icosahedron: "icosahedron",
+  },
+  onObjectChange: (objectType) => {
+    const nextMesh = objectFactories[objectType]();
+    nextMesh.material.wireframe = demoMesh.material.wireframe;
+    scene.remove(demoMesh);
+    disposeObject(demoMesh);
+    demoMesh = nextMesh;
+    scene.add(demoMesh);
+  },
 });
 
 const timer = new Timer();

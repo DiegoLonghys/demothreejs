@@ -29,8 +29,13 @@ npm run preview # anteprima della build
     └── objects/
         ├── lights.js     # AmbientLight + DirectionalLight
         ├── demoMesh.js   # mesh con MeshStandardMaterial
+        ├── torusMesh.js  # mesh TorusGeometry (oggetto iniziale)
+        ├── primitiveMeshes.js # primitive disponibili nel menu debug
         └── ground.js     # piano che riceve le ombre
 ```
+
+Il menu debug nell'angolo in alto a destra permette di alternare Box, Torus,
+Sphere, Cone, Cylinder e Icosahedron.
 
 ## Pacchetti
 
