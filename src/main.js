@@ -1,145 +1,89 @@
-import { Timer, Vector3 } from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { CONFIG } from "./config.js";
-import { createScene } from "./core/scene.js";
 import { createCamera } from "./core/camera.js";
+import { createLoop } from "./core/loop.js";
 import { createRenderer } from "./core/renderer.js";
-import { createLights } from "./objects/lights.js";
-import { createDemoMesh } from "./objects/demoMesh.js";
-import { createDemoMaterial } from "./objects/demoMaterial.js";
-import { createTorusMesh } from "./objects/torusMesh.js";
-import {
-  createConeMesh,
-  createCylinderMesh,
-  createIcosahedronMesh,
-  createSphereMesh,
-} from "./objects/primitiveMeshes.js";
-import { createGround } from "./objects/ground.js";
-import { createDebugUI } from "./ui/debug.js";
-import { disposeObject } from "./utils/dispose.js";
+import { createResizeHandler } from "./core/resize.js";
+import { AssetManager } from "./assets/assetManager.js";
+import { ASSET_MANIFEST } from "./assets/manifest.js";
+import { createControls } from "./interaction/controls.js";
 import { updateMeshAnimations } from "./animation/meshAnimations.js";
+import { createWorld } from "./world/createWorld.js";
+import { createDebugUI } from "./ui/debug.js";
+import { createLoadingUI } from "./ui/loading.js";
 
 const canvas = document.querySelector("#webgl");
+const loadingUI = createLoadingUI(document.querySelector("#loading-screen"));
 
-const scene = createScene();
-const camera = createCamera();
-const renderer = createRenderer(canvas);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.target.fromArray(CONFIG.camera.target);
-controls.update();
-const cameraDistance = camera.position.distanceTo(controls.target);
+async function startApplication() {
+  const assetManager = new AssetManager({
+    onProgress: (progress) => loadingUI.update(progress),
+  });
+  const hasAssets = Object.keys(ASSET_MANIFEST).length > 0;
 
-const { ambient, directional } = createLights();
-scene.add(ambient, directional);
+  if (hasAssets) loadingUI.show();
+  await assetManager.loadManifest(ASSET_MANIFEST);
+  loadingUI.hide();
 
-const objectFactories = {
-  box: createDemoMesh,
-  torus: createTorusMesh,
-  sphere: createSphereMesh,
-  cone: createConeMesh,
-  cylinder: createCylinderMesh,
-  icosahedron: createIcosahedronMesh,
-};
-let demoMesh = createTorusMesh();
-let selectedMaterial = "standard";
-scene.add(demoMesh, createGround());
+  const world = createWorld();
+  const camera = createCamera();
+  const renderer = createRenderer(canvas);
+  const { controls, setView } = createControls(camera, renderer.domElement);
 
-function replaceMeshMaterial(mesh, materialType) {
-  const previousMaterial = mesh.material;
-  const nextMaterial = createDemoMaterial(materialType);
-  nextMaterial.wireframe = previousMaterial.wireframe;
-  mesh.material = nextMaterial;
-  previousMaterial.dispose();
+  const { stats, params } = createDebugUI({
+    renderer,
+    scene: world.scene,
+    camera,
+    directional: world.directional,
+    controls,
+    getMesh: world.getMesh,
+    objectOptions: {
+      Box: "box",
+      Torus: "torus",
+      Sphere: "sphere",
+      Cone: "cone",
+      Cylinder: "cylinder",
+      Icosahedron: "icosahedron",
+    },
+    materialOptions: {
+      Standard: "standard",
+      "Basic (unlit)": "basic",
+      "Normal visualization": "normal",
+    },
+    cameraViewOptions: {
+      Current: "default",
+      Front: "front",
+      Side: "side",
+      Top: "top",
+    },
+    onObjectChange: world.setObject,
+    onMaterialChange: world.setMaterial,
+    onCameraViewChange: setView,
+  });
+
+  const systems = [
+    {
+      update: (delta, elapsed) =>
+        updateMeshAnimations(world.getMesh(), delta, elapsed, params.animations),
+    },
+    {
+      update: () => {
+        if (controls.enabled) controls.update();
+      },
+    },
+  ];
+
+  createResizeHandler({ camera, renderer });
+
+  const loop = createLoop({
+    renderer,
+    scene: world.scene,
+    camera,
+    systems,
+    stats,
+  });
+  loop.start();
 }
 
-const { stats, params } = createDebugUI({
-  renderer,
-  scene,
-  camera,
-  directional,
-  controls,
-  getMesh: () => demoMesh,
-  objectOptions: {
-    Box: "box",
-    Torus: "torus",
-    Sphere: "sphere",
-    Cone: "cone",
-    Cylinder: "cylinder",
-    Icosahedron: "icosahedron",
-  },
-  materialOptions: {
-    Standard: "standard",
-    "Basic (unlit)": "basic",
-    "Normal visualization": "normal",
-  },
-  cameraViewOptions: {
-    Current: "default",
-    Front: "front",
-    Side: "side",
-    Top: "top",
-  },
-  onObjectChange: (objectType) => {
-    const nextMesh = objectFactories[objectType]();
-    replaceMeshMaterial(nextMesh, selectedMaterial);
-    scene.remove(demoMesh);
-    disposeObject(demoMesh);
-    demoMesh = nextMesh;
-    scene.add(demoMesh);
-  },
-  onMaterialChange: (materialType) => {
-    selectedMaterial = materialType;
-    replaceMeshMaterial(demoMesh, materialType);
-  },
-  onCameraViewChange: (view) => {
-    if (view === "default") {
-      camera.position.fromArray(CONFIG.camera.position);
-      camera.up.set(0, 1, 0);
-      controls.target.fromArray(CONFIG.camera.target);
-    } else {
-      const directions = {
-        front: new Vector3(0, 0, 1),
-        side: new Vector3(1, 0, 0),
-        top: new Vector3(0, 1, 0),
-      };
-      camera.up.set(0, 1, 0);
-      if (view === "top") camera.up.set(0, 0, -1);
-      camera.position
-        .copy(controls.target)
-        .addScaledVector(directions[view], cameraDistance);
-    }
-    controls.update();
-  },
+startApplication().catch((error) => {
+  loadingUI.showError(error);
+  console.error("Unable to initialize the scene:", error);
 });
-
-const timer = new Timer();
-timer.connect(document);
-let elapsed = 0;
-
-function tick(timestamp) {
-  timer.update(timestamp);
-
-  const delta = timer.getDelta();
-  elapsed += delta;
-
-  updateMeshAnimations(demoMesh, delta, elapsed, params.animations);
-
-  if (controls.enabled) controls.update();
-
-  stats.begin();
-  renderer.render(scene, camera);
-  stats.end();
-}
-
-function onResize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, CONFIG.renderer.maxPixelRatio)
-  );
-  renderer.setSize(window.innerWidth, window.innerHeight);
-}
-
-window.addEventListener("resize", onResize);
-
-renderer.setAnimationLoop(tick);

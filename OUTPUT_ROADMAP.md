@@ -43,24 +43,20 @@ src/utils/dispose.js
 - **`src/utils/dispose.js`** — `disposeObject()`, `disposeMaterial()`,
   `disposeRenderer()`. Non serve ancora, ma lo userai quando rimuovi o sostituisci
   modelli (Fase 1 e Fase 5).
-- **`src/ui/debug.js`** — crea il pannello `lil-gui` (auto-rotate, intensità sole,
-  ombre, wireframe, pixel ratio, colore sfondo, FOV) e il pannello FPS `stats-js`.
-  Restituisce `{ stats, gui, params }`: `params` è lo stato condiviso con il loop.
-- **`src/main.js`** — collega tutto: `Timer` per il tempo, `stats.begin/end`
-  attorno al render, e il loop legge `params.autoRotate` dal pannello.
+- **`src/ui/debug.js`** — crea il pannello `lil-gui` (animazioni componibili,
+  intensità sole, ombre, wireframe, pixel ratio, colore sfondo, FOV) e il
+  pannello FPS `stats-js`. Restituisce `{ stats, gui, params }`.
+- **`src/main.js`** — orchestra bootstrap, mondo, controlli, UI e sistemi di
+  animazione; il loop è in `src/core/loop.js`.
 
-### Il loop, in breve
+### Il loop, in breve (`src/core/loop.js`)
 
 ```js
-const timer = new Timer();
-timer.connect(document);
-
 function tick(timestamp) {
   timer.update(timestamp);
-
   const delta = timer.getDelta();
-
-  demoMesh.rotation.y += delta * 0.6;
+  elapsed += delta;
+  for (const system of systems) system.update(delta, elapsed);
 
   stats.begin();
   renderer.render(scene, camera);
@@ -74,7 +70,7 @@ renderer.setAnimationLoop(tick);
 - `timer.update(timestamp)` va chiamato **una volta per frame**, prima di leggere il tempo.
 - `getDelta()` = secondi dall'ultimo frame: usalo per muovere le cose a velocità
   costante, indipendente dagli FPS.
-- `getElapsed()` = secondi dall'avvio: comodo per animazioni cicliche.
+- `elapsed` accumula i delta: comodo per animazioni cicliche.
 - `Timer.connect(document)` evita salti enormi quando torni sulla tab.
 
 ---
@@ -83,12 +79,17 @@ renderer.setAnimationLoop(tick);
 
 Da 5 file piccoli a un sistema di moduli. `main.js` diventa solo l'orchestratore.
 
-- [ ] Estrarre un `loop.js` con `update(delta)` e lista di sistemi
-- [ ] Estrarre `resize.js` (camera + renderer + composer)
-- [ ] Creare un `AssetManager` / `manifest.js` per i caricamenti
-- [ ] Gestire il caricamento asincrono (loading screen, progress)
-- [ ] Separare `scene` / `world` / `character` / `interaction` / `ui`
-- [ ] Verificare che il resize non deformi la scena
+- [x] Estrarre `loop.js` con `update(delta)` e lista di sistemi
+- [x] Estrarre `resize.js` (camera + renderer; composer opzionale quando verrà aggiunto)
+- [x] Creare un `AssetManager` / `manifest.js` per i caricamenti GLTF
+- [x] Gestire il caricamento asincrono con schermata e progress
+- [x] Separare `scene` / `world` / `interaction` / `ui`
+- [ ] Creare il modulo `character` quando sarà disponibile un modello (Fase 3)
+- [x] Verificare che il resize aggiorni aspect e dimensioni senza deformare la scena
+
+Nota: `public/models/` contiene solo `.gitkeep`, quindi il manifest resta vuoto
+e la schermata di caricamento non appare finché non aggiungi un asset. Il
+modulo character è rinviato alla Fase 3 per evitare un'astrazione senza modello.
 
 Struttura target:
 
@@ -102,9 +103,9 @@ src/
 │   ├── renderer.js
 │   ├── loop.js
 │   ├── resize.js
-│   ├── controls.js
 │   └── postprocessing.js
 ├── world/
+│   ├── createWorld.js
 │   ├── environment.js   # sky, fog, HDRI
 │   ├── lights.js
 │   ├── terrain.js       # neve/ghiaccio
@@ -116,9 +117,11 @@ src/
 │   ├── character.js
 │   └── animations.js
 ├── interaction/
+│   ├── controls.js
 │   ├── pointer.js       # raycasting
 │   └── keyboard.js
 ├── assets/
+│   ├── assetManager.js
 │   └── manifest.js
 ├── ui/
 │   ├── loading.js

@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite" hidden>
+      <p data-loading-message>Loading scene assets...</p>
+      <progress max="100" value="0"></progress>
+    </div>
     <canvas id="webgl"></canvas>
     <script type="module" src="/src/main.js"></script>
   </body>
