@@ -1,6 +1,6 @@
 import { Timer } from "three";
 
-export function createLoop({ renderer, scene, camera, systems, stats }) {
+export function createLoop({ renderer, scene, camera, systems, stats, composer }) {
   const timer = new Timer();
   timer.connect(document);
   let elapsed = 0;
@@ -16,7 +16,11 @@ export function createLoop({ renderer, scene, camera, systems, stats }) {
     }
 
     stats.begin();
-    renderer.render(scene, camera);
+    if (composer) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
     stats.end();
   }
 

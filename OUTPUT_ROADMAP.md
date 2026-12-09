@@ -136,17 +136,17 @@ src/
 
 Qui nasce il "look" della scena.
 
-- [ ] Palette invernale e direzione artistica (blu/ciano, cieli cupi, luce radente)
-- [ ] Sky: `Sky` addon oppure HDRI con `RGBELoader` + `PMREMGenerator`
-- [ ] Nebbia: `FogExp2` per profondità e atmosfera
-- [ ] Luci: `HemisphereLight` + `DirectionalLight` (sole basso) + ombre
-- [ ] Terreno innevato: `PlaneGeometry` con displacement o texture di neve
-- [ ] Materiale neve: `MeshStandardMaterial`/`MeshPhysicalMaterial` (roughness, sparkle)
-- [ ] Ghiaccio: `MeshPhysicalMaterial` con `transmission`, `thickness`, `envMap`
-- [ ] Props: montagne, rocce, pini (modelli low-poly o instancing)
-- [ ] Neve che cade: `Points` o `InstancedMesh` + vento
-- [ ] Postprocessing: `EffectComposer`, bloom, vignette, color grading, SMAA
-- [ ] Reflex/ice reflection opzionale (`Reflector` o SSR)
+- [x] Palette invernale e direzione artistica (blu/ciano, cielo scuro, luce radente)
+- [x] Sky procedurale con addon `Sky` e illuminazione `PMREMGenerator`
+- [x] Nebbia `FogExp2` per profondità e atmosfera
+- [x] Luci `HemisphereLight` + `DirectionalLight` (sole basso) + ombre
+- [x] Terreno innevato con `PlaneGeometry` deformata proceduralmente
+- [x] Materiale neve `MeshPhysicalMaterial` con roughness e variazioni vertex-color
+- [x] Ghiaccio `MeshPhysicalMaterial` con transmission, thickness e envMap
+- [x] Props procedurali: montagne, rocce e pini low-poly/instanziati
+- [x] Neve che cade con `Points` e vento
+- [x] Postprocessing: `EffectComposer`, bloom, vignette, color grading e SMAA
+- [ ] Riflessione real-time opzionale (`Reflector` o SSR; rinviata per costo GPU)
 
 Comandi:
 
@@ -167,6 +167,10 @@ src/world/ice.js
 src/world/props.js
 src/core/postprocessing.js
 ```
+
+Nota: non sono necessari modelli o pacchetti aggiuntivi. L'ambiente usa forme
+procedurali e la riflessione dell'ice tramite PMREM; il riflesso real-time resta
+facoltativo e rinviato.
 
 ---
 

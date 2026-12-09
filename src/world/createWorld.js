@@ -9,8 +9,12 @@ import {
   createIcosahedronMesh,
   createSphereMesh,
 } from "../objects/primitiveMeshes.js";
-import { createGround } from "../objects/ground.js";
-import { createLights } from "../objects/lights.js";
+import { createEnvironment } from "./environment.js";
+import { createIce } from "./ice.js";
+import { createLights } from "./lights.js";
+import { createProps } from "./props.js";
+import { createSnow } from "./snow.js";
+import { createTerrain } from "./terrain.js";
 
 const objectFactories = {
   box: createDemoMesh,
@@ -29,13 +33,27 @@ function replaceMeshMaterial(mesh, materialType) {
   previousMaterial.dispose();
 }
 
-export function createWorld() {
+export function createWorld(renderer) {
   const scene = createScene();
-  const { ambient, directional } = createLights();
+  const environment = createEnvironment(scene, renderer);
+  const { hemisphere, ambient, directional } = createLights();
   let demoMesh = createTorusMesh();
   let selectedMaterial = "standard";
+  const terrain = createTerrain();
+  const props = createProps();
+  const ice = createIce();
+  const snow = createSnow();
 
-  scene.add(ambient, directional, demoMesh, createGround());
+  scene.add(
+    hemisphere,
+    ambient,
+    directional,
+    terrain,
+    props,
+    ice,
+    snow.flakes,
+    demoMesh
+  );
 
   function setObject(objectType) {
     const createObject = Object.hasOwn(objectFactories, objectType)
@@ -62,6 +80,8 @@ export function createWorld() {
   return {
     scene,
     directional,
+    sky: environment.sky,
+    systems: [{ update: snow.update }],
     getMesh: () => demoMesh,
     setObject,
     setMaterial,

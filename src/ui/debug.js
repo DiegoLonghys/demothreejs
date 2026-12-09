@@ -3,9 +3,11 @@ import Stats from "stats-js";
 
 export function createDebugUI({
   renderer,
+  composer,
   scene,
   camera,
   directional,
+  sky,
   controls,
   getMesh,
   objectOptions,
@@ -35,6 +37,7 @@ export function createDebugUI({
     wireframe: getMesh().material.wireframe,
     pixelRatio: renderer.getPixelRatio(),
     background: `#${scene.background.getHexString()}`,
+    skyVisible: sky.visible,
   };
 
   const gui = new GUI({ title: "Frozen · debug" });
@@ -85,13 +88,20 @@ export function createDebugUI({
     .name("Pixel ratio")
     .onChange((value) => {
       renderer.setPixelRatio(value);
+      composer.setPixelRatio(value);
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
   rendering
     .addColor(params, "background")
-    .name("Sfondo")
+    .name("Sfondo (cielo spento)")
     .onChange((value) => {
       scene.background.set(value);
+    });
+  rendering
+    .add(params, "skyVisible")
+    .name("Sky")
+    .onChange((value) => {
+      sky.visible = value;
     });
   rendering.close();
 

@@ -1,6 +1,7 @@
 import { createCamera } from "./core/camera.js";
 import { createLoop } from "./core/loop.js";
 import { createRenderer } from "./core/renderer.js";
+import { createPostProcessing } from "./core/postprocessing.js";
 import { createResizeHandler } from "./core/resize.js";
 import { AssetManager } from "./assets/assetManager.js";
 import { ASSET_MANIFEST } from "./assets/manifest.js";
@@ -23,16 +24,19 @@ async function startApplication() {
   await assetManager.loadManifest(ASSET_MANIFEST);
   loadingUI.hide();
 
-  const world = createWorld();
-  const camera = createCamera();
   const renderer = createRenderer(canvas);
+  const world = createWorld(renderer);
+  const camera = createCamera();
   const { controls, setView } = createControls(camera, renderer.domElement);
+  const composer = createPostProcessing(renderer, world.scene, camera);
 
   const { stats, params } = createDebugUI({
     renderer,
+    composer,
     scene: world.scene,
     camera,
     directional: world.directional,
+    sky: world.sky,
     controls,
     getMesh: world.getMesh,
     objectOptions: {
@@ -60,6 +64,7 @@ async function startApplication() {
   });
 
   const systems = [
+    ...world.systems,
     {
       update: (delta, elapsed) =>
         updateMeshAnimations(world.getMesh(), delta, elapsed, params.animations),
@@ -71,7 +76,7 @@ async function startApplication() {
     },
   ];
 
-  createResizeHandler({ camera, renderer });
+  createResizeHandler({ camera, renderer, composer });
 
   const loop = createLoop({
     renderer,
@@ -79,6 +84,7 @@ async function startApplication() {
     camera,
     systems,
     stats,
+    composer,
   });
   loop.start();
 }
