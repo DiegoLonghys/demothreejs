@@ -6,17 +6,30 @@ export function createDebugUI({
   scene,
   camera,
   directional,
+  controls,
   getMesh,
   objectOptions,
+  materialOptions,
+  cameraViewOptions,
   onObjectChange,
+  onMaterialChange,
+  onCameraViewChange,
 }) {
   const stats = new Stats();
   stats.showPanel(0);
   document.body.appendChild(stats.dom);
 
   const params = {
-    autoRotate: true,
+    animations: {
+      spin: true,
+      float: false,
+      pulse: false,
+      sway: false,
+    },
     object: "torus",
+    materialType: "standard",
+    cameraMode: "orbit",
+    cameraView: "default",
     shadows: renderer.shadowMap.enabled,
     sunIntensity: directional.intensity,
     wireframe: getMesh().material.wireframe,
@@ -32,7 +45,11 @@ export function createDebugUI({
     .onChange(onObjectChange);
 
   const animation = gui.addFolder("Animazione");
-  animation.add(params, "autoRotate").name("Auto rotate");
+  animation.add(params.animations, "spin").name("Spin");
+  animation.add(params.animations, "float").name("Float");
+  animation.add(params.animations, "pulse").name("Pulse");
+  animation.add(params.animations, "sway").name("Sway");
+  animation.close();
 
   const lighting = gui.addFolder("Luci");
   lighting
@@ -47,14 +64,20 @@ export function createDebugUI({
     .onChange((value) => {
       renderer.shadowMap.enabled = value;
     });
+  lighting.close();
 
   const material = gui.addFolder("Materiale");
+  material
+    .add(params, "materialType", materialOptions)
+    .name("Tipo")
+    .onChange(onMaterialChange);
   material
     .add(params, "wireframe")
     .name("Wireframe")
     .onChange((value) => {
       getMesh().material.wireframe = value;
     });
+  material.close();
 
   const rendering = gui.addFolder("Rendering");
   rendering
@@ -70,14 +93,26 @@ export function createDebugUI({
     .onChange((value) => {
       scene.background.set(value);
     });
+  rendering.close();
 
   const cameraFolder = gui.addFolder("Camera");
+  cameraFolder
+    .add(params, "cameraMode", { Interactive: "orbit", Fixed: "fixed" })
+    .name("Control")
+    .onChange((mode) => {
+      controls.enabled = mode === "orbit";
+    });
+  cameraFolder
+    .add(params, "cameraView", cameraViewOptions)
+    .name("View")
+    .onChange(onCameraViewChange);
   cameraFolder
     .add(camera, "fov", 20, 90, 1)
     .name("FOV")
     .onChange(() => {
       camera.updateProjectionMatrix();
     });
+  cameraFolder.close();
 
   return { stats, gui, params };
 }
