@@ -21,11 +21,11 @@ export function createLights() {
     directional.shadowMapSize
   );
   directionalLight.shadow.camera.near = 0.5;
-  directionalLight.shadow.camera.far = 80;
-  directionalLight.shadow.camera.left = -35;
-  directionalLight.shadow.camera.right = 35;
-  directionalLight.shadow.camera.top = 35;
-  directionalLight.shadow.camera.bottom = -35;
+  directionalLight.shadow.camera.far = directional.shadowCameraFar;
+  directionalLight.shadow.camera.left = -directional.shadowCameraBounds;
+  directionalLight.shadow.camera.right = directional.shadowCameraBounds;
+  directionalLight.shadow.camera.top = directional.shadowCameraBounds;
+  directionalLight.shadow.camera.bottom = -directional.shadowCameraBounds;
   directionalLight.shadow.bias = -0.00015;
   directionalLight.shadow.camera.updateProjectionMatrix();
 

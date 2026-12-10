@@ -1,4 +1,5 @@
 import { createScene } from "../core/scene.js";
+import { createCollisionDebugGroup } from "../interaction/collisions.js";
 import { disposeObject } from "../utils/dispose.js";
 import { createDemoMaterial } from "../objects/demoMaterial.js";
 import { createDemoMesh } from "../objects/demoMesh.js";
@@ -11,9 +12,12 @@ import {
 } from "../objects/primitiveMeshes.js";
 import { createEnvironment } from "./environment.js";
 import { createIce } from "./ice.js";
+import { createCharacter } from "../character/character.js";
 import { createLights } from "./lights.js";
+import { createLake } from "./lake.js";
 import { createProps } from "./props.js";
 import { createSnow } from "./snow.js";
+import { createImportedProps } from "./importedProps.js";
 import { createTerrain } from "./terrain.js";
 
 const objectFactories = {
@@ -33,15 +37,24 @@ function replaceMeshMaterial(mesh, materialType) {
   previousMaterial.dispose();
 }
 
-export function createWorld(renderer) {
+export function createWorld(renderer, assets) {
   const scene = createScene();
   const environment = createEnvironment(scene, renderer);
   const { hemisphere, ambient, directional } = createLights();
   let demoMesh = createTorusMesh();
   let selectedMaterial = "standard";
   const terrain = createTerrain();
-  const props = createProps();
+  const proceduralProps = createProps();
+  const importedProps = createImportedProps(assets);
   const ice = createIce();
+  const lake = createLake();
+  const colliders = [
+    ...proceduralProps.colliders,
+    ...importedProps.colliders,
+    ...ice.colliders,
+  ];
+  const collisionHelpers = createCollisionDebugGroup(colliders);
+  const character = createCharacter(assets.snowman);
   const snow = createSnow();
 
   scene.add(
@@ -49,8 +62,12 @@ export function createWorld(renderer) {
     ambient,
     directional,
     terrain,
-    props,
-    ice,
+    proceduralProps.group,
+    importedProps.group,
+    lake,
+    collisionHelpers,
+    character.root,
+    ice.group,
     snow.flakes,
     demoMesh
   );
@@ -79,8 +96,13 @@ export function createWorld(renderer) {
 
   return {
     scene,
+    hemisphere,
+    ambient,
     directional,
     sky: environment.sky,
+    character,
+    colliders,
+    collisionHelpers,
     systems: [{ update: snow.update }],
     getMesh: () => demoMesh,
     setObject,

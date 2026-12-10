@@ -42,3 +42,40 @@ body {
 .loading-screen[data-state="error"] {
   color: #ffb4ab;
 }
+
+.controls-hint {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 1;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgb(214 235 255 / 18%);
+  border-radius: 0.5rem;
+  color: #e8f4ff;
+  background: rgb(8 25 43 / 76%);
+  font: 0.8rem/1.4 system-ui, sans-serif;
+  pointer-events: none;
+  backdrop-filter: blur(0.5rem);
+}
+
+.world-clock {
+  position: fixed;
+  top: 3rem;
+  left: 1rem;
+  z-index: 1;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgb(214 235 255 / 18%);
+  border-radius: 0.5rem;
+  color: #e8f4ff;
+  background: rgb(8 25 43 / 76%);
+  font: 0.9rem/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  backdrop-filter: blur(0.5rem);
+}
+
+.controls-hint kbd {
+  color: #b7e5ff;
+  font: inherit;
+  font-weight: 700;
+}

@@ -1,15 +1,19 @@
 import {
+  Box3,
   CircleGeometry,
   Group,
   IcosahedronGeometry,
   Mesh,
   MeshPhysicalMaterial,
+  Vector3,
 } from "three";
 import { CONFIG } from "../config.js";
+import { MAX_DOUBLE_JUMP_HEIGHT } from "../interaction/collisions.js";
 import { getTerrainHeight } from "./terrain.js";
 
 export function createIce() {
   const ice = new Group();
+  const colliders = [];
   const { baseHeight } = CONFIG.terrain;
   const material = new MeshPhysicalMaterial({
     ...CONFIG.materials.ice,
@@ -49,16 +53,31 @@ export function createIce() {
 
   for (const shard of shards) {
     const mesh = new Mesh(shardGeometry, material);
+    const groundY = baseHeight + getTerrainHeight(shard.x, shard.z);
     mesh.position.set(
       shard.x,
-      baseHeight + getTerrainHeight(shard.x, shard.z) + shard.scale[1] * 0.65,
+      groundY + shard.scale[1] * 0.65,
       shard.z
     );
     mesh.scale.set(...shard.scale);
     mesh.rotation.z = shard.rotation;
     mesh.castShadow = true;
     ice.add(mesh);
+
+    const bounds = new Box3().setFromObject(mesh);
+    const center = bounds.getCenter(new Vector3());
+    const size = bounds.getSize(new Vector3());
+    const topY = bounds.max.y;
+    colliders.push({
+      type: "circle",
+      x: center.x,
+      z: center.z,
+      radius: Math.max(size.x, size.z) * 0.4,
+      ...(topY - groundY <= MAX_DOUBLE_JUMP_HEIGHT
+        ? { climbable: true, topY }
+        : {}),
+    });
   }
 
-  return ice;
+  return { group: ice, colliders };
 }

@@ -7,33 +7,49 @@ import {
   Mesh,
   MeshStandardMaterial,
   Object3D,
+  Vector3,
 } from "three";
 import { CONFIG } from "../config.js";
+import { MAX_DOUBLE_JUMP_HEIGHT } from "../interaction/collisions.js";
 import { getTerrainHeight } from "./terrain.js";
 
 const treeLocations = [
-  [-15, -12],
-  [-21, -22],
-  [-8, -27],
-  [15, -19],
-  [22, -27],
-  [17, 12],
-  [-19, 10],
-  [29, 1],
-  [-29, -4],
+  [21, -27],
+  [31, -25],
+  [41, -23],
+  [21, -17],
+  [31, -15],
+  [41, -12],
+  [21, -7],
+  [31, -5],
+  [41, -2],
+  [21, 3],
+  [31, 6],
+  [41, 9],
+  [22, 14],
+  [33, 17],
+  [44, 20],
 ];
 
 const rockLocations = [
   [-10, -8, 1.3],
   [11, -9, 1.8],
   [24, 9, 1.4],
-  [-24, -16, 2],
+  [-14, 12, 2],
   [4, -26, 1.5],
 ];
 
+function getTreeScale(index) {
+  const sample = Math.sin((index + 1) * 127.1) * 43758.5453;
+  const variation = sample - Math.floor(sample);
+  return 0.72 + variation * 0.62;
+}
+
 export function createProps() {
   const group = new Group();
+  const colliders = [];
   const { baseHeight } = CONFIG.terrain;
+  const treeScales = treeLocations.map((_, index) => getTreeScale(index));
   const treeTrunkMaterial = new MeshStandardMaterial({
     color: "#39414b",
     roughness: 0.95,
@@ -53,10 +69,13 @@ export function createProps() {
 
   treeLocations.forEach(([x, z], index) => {
     const groundY = baseHeight + getTerrainHeight(x, z);
-    dummy.position.set(x, groundY + 0.75, z);
+    const scale = treeScales[index];
+    dummy.position.set(x, groundY + 0.75 * scale, z);
     dummy.rotation.y = index * 0.83;
+    dummy.scale.setScalar(scale);
     dummy.updateMatrix();
     trunks.setMatrixAt(index, dummy.matrix);
+    colliders.push({ type: "circle", x, z, radius: 1.7 * scale });
   });
 
   trunks.castShadow = true;
@@ -78,8 +97,8 @@ export function createProps() {
 
     treeLocations.forEach(([x, z], index) => {
       const groundY = baseHeight + getTerrainHeight(x, z);
-      const size = 0.86 + (index % 3) * 0.1;
-      dummy.position.set(x, groundY + layer.y, z);
+      const size = treeScales[index];
+      dummy.position.set(x, groundY + layer.y * size, z);
       dummy.rotation.y = index * 0.83;
       dummy.scale.setScalar(size);
       dummy.updateMatrix();
@@ -91,8 +110,10 @@ export function createProps() {
     group.add(trees);
   });
 
+  const rockGeometry = new DodecahedronGeometry(1, 0);
+  const rockVertex = new Vector3();
   const rocks = new InstancedMesh(
-    new DodecahedronGeometry(1, 0),
+    rockGeometry,
     new MeshStandardMaterial({
       color: "#657d91",
       roughness: 0.92,
@@ -108,6 +129,25 @@ export function createProps() {
     dummy.scale.set(size * 1.3, size * 0.8, size);
     dummy.updateMatrix();
     rocks.setMatrixAt(index, dummy.matrix);
+    let maxVerticalOffset = -Infinity;
+    const vertices = rockGeometry.getAttribute("position");
+    for (let vertexIndex = 0; vertexIndex < vertices.count; vertexIndex += 1) {
+      const verticalOffset = rockVertex
+        .fromBufferAttribute(vertices, vertexIndex)
+        .multiply(dummy.scale)
+        .applyEuler(dummy.rotation).y;
+      maxVerticalOffset = Math.max(maxVerticalOffset, verticalOffset);
+    }
+    const topY = dummy.position.y + maxVerticalOffset;
+    colliders.push({
+      type: "circle",
+      x,
+      z,
+      radius: size * 1.2,
+      ...(topY - groundY <= MAX_DOUBLE_JUMP_HEIGHT
+        ? { climbable: true, topY }
+        : {}),
+    });
   });
 
   rocks.castShadow = true;
@@ -119,28 +159,46 @@ export function createProps() {
     roughness: 1,
     flatShading: true,
   });
+  const mountainSnowMaterial = new MeshStandardMaterial({
+    color: "#eaf6ff",
+    roughness: 0.96,
+    flatShading: true,
+  });
   const mountainLocations = [
-    [-48, -42, 24, 32],
-    [-24, -48, 34, 43],
-    [13, -52, 28, 38],
-    [47, -45, 37, 48],
+    [-44, -38, 22, 60],
+    [-42, -10, 25, 70],
+    [-44, 19, 23, 64],
+    [-40, 47, 19, 76],
   ];
 
   for (const [x, z, radius, height] of mountainLocations) {
+    const groundY = baseHeight + getTerrainHeight(x, z);
+    colliders.push({ type: "circle", x, z, radius });
     const mountain = new Mesh(
       new ConeGeometry(radius, height, 6, 1),
       mountainMaterial
     );
-    mountain.position.set(
-      x,
-      baseHeight + getTerrainHeight(x, z) + height * 0.47,
-      z
-    );
+    mountain.position.set(x, groundY + height * 0.47, z);
     mountain.rotation.y = x * 0.07;
     mountain.castShadow = true;
     mountain.receiveShadow = true;
     group.add(mountain);
+
+    const snowCapHeight = height * 0.54;
+    const snowCap = new Mesh(
+      new ConeGeometry(radius * 0.51, snowCapHeight, 6, 1),
+      mountainSnowMaterial
+    );
+    snowCap.position.set(
+      x,
+      groundY + height * 0.44 + snowCapHeight * 0.5,
+      z
+    );
+    snowCap.rotation.y = mountain.rotation.y;
+    snowCap.castShadow = true;
+    snowCap.receiveShadow = true;
+    group.add(snowCap);
   }
 
-  return group;
+  return { group, colliders };
 }

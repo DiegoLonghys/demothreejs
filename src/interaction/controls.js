@@ -8,19 +8,26 @@ const viewDirections = {
   top: new Vector3(0, 1, 0),
 };
 
-export function createControls(camera, domElement) {
+export function createControls(camera, domElement, target = CONFIG.camera.target) {
   const controls = new OrbitControls(camera, domElement);
+  const initialTarget = target.isVector3
+    ? target.clone()
+    : new Vector3().fromArray(target);
+  const defaultOffset = camera.position
+    .clone()
+    .sub(new Vector3().fromArray(CONFIG.camera.target));
+
+  camera.position.copy(initialTarget).add(defaultOffset);
   controls.enableDamping = true;
-  controls.target.fromArray(CONFIG.camera.target);
+  controls.target.copy(initialTarget);
   controls.update();
 
-  const cameraDistance = camera.position.distanceTo(controls.target);
+  const cameraDistance = defaultOffset.length();
 
   function setView(view) {
     if (view === "default") {
-      camera.position.fromArray(CONFIG.camera.position);
+      camera.position.copy(controls.target).add(defaultOffset);
       camera.up.set(0, 1, 0);
-      controls.target.fromArray(CONFIG.camera.target);
     } else {
       const direction = viewDirections[view];
 

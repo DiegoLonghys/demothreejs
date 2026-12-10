@@ -9,6 +9,8 @@ export function createDebugUI({
   directional,
   sky,
   controls,
+  character,
+  collisionHelpers,
   getMesh,
   objectOptions,
   materialOptions,
@@ -16,6 +18,11 @@ export function createDebugUI({
   onObjectChange,
   onMaterialChange,
   onCameraViewChange,
+  onMovementEnabledChange,
+  onCameraFollowChange,
+  onClockRunningChange,
+  onClockTimeChange,
+  getClockTime,
 }) {
   const stats = new Stats();
   stats.showPanel(0);
@@ -38,6 +45,13 @@ export function createDebugUI({
     pixelRatio: renderer.getPixelRatio(),
     background: `#${scene.background.getHexString()}`,
     skyVisible: sky.visible,
+    fogDensity: scene.fog?.isFogExp2 ? scene.fog.density : 0,
+    characterVisible: character.visible,
+    movementEnabled: true,
+    cameraFollow: true,
+    collisionVisible: collisionHelpers.visible,
+    clockRunning: true,
+    clockTime: getClockTime(),
   };
 
   const gui = new GUI({ title: "Frozen · debug" });
@@ -54,11 +68,48 @@ export function createDebugUI({
   animation.add(params.animations, "sway").name("Sway");
   animation.close();
 
+  const characterFolder = gui.addFolder("Personaggio");
+  characterFolder
+    .add(params, "characterVisible")
+    .name("Visibile")
+    .onChange((value) => {
+      character.visible = value;
+    });
+  characterFolder
+    .add(params, "movementEnabled")
+    .name("Movimento tastiera")
+    .onChange(onMovementEnabledChange);
+  characterFolder
+    .add(params, "cameraFollow")
+    .name("Camera segue")
+    .onChange(onCameraFollowChange);
+  characterFolder.close();
+
+  const collisionFolder = gui.addFolder("Collisioni");
+  collisionFolder
+    .add(params, "collisionVisible")
+    .name("Mostra hitbox")
+    .onChange((value) => {
+      collisionHelpers.visible = value;
+    });
+  collisionFolder.close();
+
+  const clockFolder = gui.addFolder("Orologio");
+  const clockTimeController = clockFolder
+    .add(params, "clockTime", 0, 24, 0.25)
+    .name("Imposta ora")
+    .onChange(onClockTimeChange);
+  clockFolder
+    .add(params, "clockRunning")
+    .name("Avanza")
+    .onChange(onClockRunningChange);
+
   const lighting = gui.addFolder("Luci");
   lighting
     .add(params, "sunIntensity", 0, 5, 0.1)
     .name("Sole")
     .onChange((value) => {
+      directional.userData.intensityOverride = value;
       directional.intensity = value;
     });
   lighting
@@ -68,6 +119,15 @@ export function createDebugUI({
       renderer.shadowMap.enabled = value;
     });
   lighting.close();
+
+  const atmosphere = gui.addFolder("Atmosfera");
+  atmosphere
+    .add(params, "fogDensity", 0, 0.01, 0.00025)
+    .name("Nebbia")
+    .onChange((value) => {
+      if (scene.fog?.isFogExp2) scene.fog.density = value;
+    });
+  atmosphere.close();
 
   const material = gui.addFolder("Materiale");
   material
@@ -96,6 +156,7 @@ export function createDebugUI({
     .name("Sfondo (cielo spento)")
     .onChange((value) => {
       scene.background.set(value);
+      scene.userData.backgroundOverride = value;
     });
   rendering
     .add(params, "skyVisible")
@@ -124,5 +185,5 @@ export function createDebugUI({
     });
   cameraFolder.close();
 
-  return { stats, gui, params };
+  return { stats, gui, params, clockTimeController };
 }

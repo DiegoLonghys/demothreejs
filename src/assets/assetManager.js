@@ -1,4 +1,5 @@
 import { LoadingManager } from "three";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export class AssetManager {
@@ -12,6 +13,7 @@ export class AssetManager {
     }
 
     this.gltfLoader = new GLTFLoader(loadingManager);
+    this.gltfLoader.setDRACOLoader(new DRACOLoader(loadingManager));
   }
 
   async loadManifest(manifest) {

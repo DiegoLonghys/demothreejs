@@ -84,12 +84,11 @@ Da 5 file piccoli a un sistema di moduli. `main.js` diventa solo l'orchestratore
 - [x] Creare un `AssetManager` / `manifest.js` per i caricamenti GLTF
 - [x] Gestire il caricamento asincrono con schermata e progress
 - [x] Separare `scene` / `world` / `interaction` / `ui`
-- [ ] Creare il modulo `character` quando sarà disponibile un modello (Fase 3)
+- [x] Creare il modulo `character` quando sarà disponibile un modello (Fase 3)
 - [x] Verificare che il resize aggiorni aspect e dimensioni senza deformare la scena
 
-Nota: `public/models/` contiene solo `.gitkeep`, quindi il manifest resta vuoto
-e la schermata di caricamento non appare finché non aggiungi un asset. Il
-modulo character è rinviato alla Fase 3 per evitare un'astrazione senza modello.
+Nota: il modulo character e il manifest sono stati completati nella Fase 3,
+dopo aver aggiunto i GLB in `public/models/environment/`.
 
 Struttura target:
 
@@ -174,18 +173,21 @@ facoltativo e rinviato.
 
 ---
 
-## Fase 3 — Personaggio 3D (umano o gatto)
+## Fase 3 — Personaggio 3D (pupazzo di neve come fallback)
 
-- [ ] Scegliere il modello e verificarne la licenza
+- [x] Scegliere il modello: pupazzo di neve fornito dall'utente, come fallback
+- [ ] Verificare la licenza dei GLB forniti (i file non hanno metadati di fonte/licenza)
   - Umano: Ready Player Me, Mixamo
   - Gatto/animale: Quaternius, Poly Pizza, Sketchfab
   - Custom: Blender + export glTF
-- [ ] Mettere i file in `public/models/`
-- [ ] Caricare con `GLTFLoader` (+ `DRACOLoader`, `MeshoptDecoder`, `KTX2Loader` se compresso)
-- [ ] Posizionare, scalare e orientare il personaggio
-- [ ] Abilitare ombre (`castShadow` / `receiveShadow`)
-- [ ] Animazioni con `AnimationMixer` (idle, walk, run)
-- [ ] Movimento con tastiera + camera che segue
+- [x] Mettere i file ambiente in `public/models/environment/`
+- [x] Caricare con `GLTFLoader` + `DRACOLoader` (i GLB usano Draco)
+- [x] Posizionare e scalare personaggio e modelli ambiente; abilitare le ombre
+- [x] Usare `AnimationMixer` quando ci sono clip; fallback procedurale per il pupazzo statico
+- [x] Movimento con W/S e frecce verticali, rotazione con A/D e frecce laterali, corsa con doppio tocco, sprint con triplo tocco, doppio salto potenziato e camera chase configurabile
+- [x] Collisioni per personaggio, casa, alberi, rocce, cristalli, arbusti e tile di neve; gli oggetti entro la portata del doppio salto sono scalabili
+- [x] Lago con conca ribassata e salto per uscire
+- [x] Ciclo giorno/notte regolabile da un unico parametro di durata, con orologio visibile
 - [ ] (Opzionale) fisica con Rapier o cannon-es
 
 Comandi:
@@ -198,10 +200,11 @@ npm i @dimforge/rapier3d-compat
 File:
 
 ```
-src/character/loader.js
 src/character/character.js
 src/character/animations.js
 src/interaction/keyboard.js
+src/world/importedProps.js
+src/utils/modelPlacement.js
 ```
 
 ---

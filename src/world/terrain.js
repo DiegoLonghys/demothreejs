@@ -11,10 +11,23 @@ const snowColor = new Color(CONFIG.materials.snow.color);
 const shadowColor = new Color(CONFIG.materials.snow.shadowColor);
 
 export function getTerrainHeight(x, z) {
-  return (
+  const terrainHeight =
     Math.sin(x * 0.075) * Math.cos(z * 0.055) * 0.42 +
     Math.sin((x + z) * 0.12) * 0.16 +
-    Math.cos(z * 0.19 - x * 0.08) * 0.06
+    Math.cos(z * 0.19 - x * 0.08) * 0.06;
+  const lakeDistance = Math.hypot(x - CONFIG.lake.x, z - CONFIG.lake.z);
+  if (lakeDistance <= CONFIG.lake.innerRadius) return -CONFIG.lake.depth;
+  if (lakeDistance >= CONFIG.lake.outerRadius) return terrainHeight;
+
+  const shoreProgress =
+    (lakeDistance - CONFIG.lake.innerRadius) /
+    (CONFIG.lake.outerRadius - CONFIG.lake.innerRadius);
+  const easedShoreProgress =
+    shoreProgress * shoreProgress * (3 - 2 * shoreProgress);
+
+  return (
+    -CONFIG.lake.depth +
+    (terrainHeight + CONFIG.lake.depth) * easedShoreProgress
   );
 }
 
