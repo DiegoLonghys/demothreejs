@@ -1,3 +1,5 @@
+import { APP_DEFAULTS } from "./appDefaults.js";
+
 export const CONFIG = {
   scene: {
     background: "#08192b",
@@ -16,8 +18,8 @@ export const CONFIG = {
     toneMappingExposure: 1.1,
   },
   environment: {
-    fogColor: "#142b43",
-    fogDensity: 0.025,
+    fogColor: APP_DEFAULTS.fog.color,
+    fogDensity: APP_DEFAULTS.fog.density,
     skyScale: 100000,
     sunElevation: 6,
     sunAzimuth: 205,
@@ -38,7 +40,7 @@ export const CONFIG = {
     },
     directional: {
       color: "#ffe9ca",
-      intensity: 3,
+      intensity: APP_DEFAULTS.sunIntensity,
       position: [-14, 8, 5],
       shadowMapSize: 2048,
     },

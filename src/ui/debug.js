@@ -1,5 +1,6 @@
 import GUI from "lil-gui";
 import Stats from "stats-js";
+import { APP_DEFAULTS } from "../appDefaults.js";
 
 export function createDebugUI({
   renderer,
@@ -22,16 +23,11 @@ export function createDebugUI({
   document.body.appendChild(stats.dom);
 
   const params = {
-    animations: {
-      spin: true,
-      float: false,
-      pulse: false,
-      sway: false,
-    },
-    object: "torus",
-    materialType: "standard",
-    cameraMode: "orbit",
-    cameraView: "default",
+    animations: { ...APP_DEFAULTS.animations },
+    object: APP_DEFAULTS.objectType,
+    materialType: APP_DEFAULTS.materialType,
+    cameraMode: APP_DEFAULTS.cameraMode,
+    cameraView: APP_DEFAULTS.cameraView,
     shadows: renderer.shadowMap.enabled,
     sunIntensity: directional.intensity,
     wireframe: getMesh().material.wireframe,

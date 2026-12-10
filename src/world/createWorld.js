@@ -15,6 +15,7 @@ import { createLights } from "./lights.js";
 import { createProps } from "./props.js";
 import { createSnow } from "./snow.js";
 import { createTerrain } from "./terrain.js";
+import { APP_DEFAULTS } from "../appDefaults.js";
 
 const objectFactories = {
   box: createDemoMesh,
@@ -37,8 +38,8 @@ export function createWorld(renderer) {
   const scene = createScene();
   const environment = createEnvironment(scene, renderer);
   const { hemisphere, ambient, directional } = createLights();
-  let demoMesh = createTorusMesh();
-  let selectedMaterial = "standard";
+  let demoMesh = objectFactories[APP_DEFAULTS.objectType]();
+  let selectedMaterial = APP_DEFAULTS.materialType;
   const terrain = createTerrain();
   const props = createProps();
   const ice = createIce();

@@ -4,6 +4,7 @@ import {
   MeshStandardMaterial,
 } from "three";
 import { CONFIG } from "../config.js";
+import { APP_DEFAULTS } from "../appDefaults.js";
 
 const materialFactories = {
   standard: () => new MeshStandardMaterial(CONFIG.materials.demoMesh),
@@ -12,6 +13,6 @@ const materialFactories = {
   normal: () => new MeshNormalMaterial(),
 };
 
-export function createDemoMaterial(type = "standard") {
+export function createDemoMaterial(type = APP_DEFAULTS.materialType) {
   return materialFactories[type]();
 }

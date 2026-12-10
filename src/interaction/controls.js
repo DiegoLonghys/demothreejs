@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CONFIG } from "../config.js";
+import { APP_DEFAULTS } from "../appDefaults.js";
 
 const viewDirections = {
   front: new Vector3(0, 0, 1),
@@ -11,6 +12,7 @@ const viewDirections = {
 export function createControls(camera, domElement) {
   const controls = new OrbitControls(camera, domElement);
   controls.enableDamping = true;
+  controls.enabled = APP_DEFAULTS.cameraMode === "orbit";
   controls.target.fromArray(CONFIG.camera.target);
   controls.update();
 
@@ -37,6 +39,8 @@ export function createControls(camera, domElement) {
 
     controls.update();
   }
+
+  setView(APP_DEFAULTS.cameraView);
 
   return { controls, setView };
 }
