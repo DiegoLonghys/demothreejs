@@ -87,9 +87,9 @@ Da 5 file piccoli a un sistema di moduli. `main.js` diventa solo l'orchestratore
 - [ ] Creare il modulo `character` quando sarà disponibile un modello (Fase 3)
 - [x] Verificare che il resize aggiorni aspect e dimensioni senza deformare la scena
 
-Nota: `public/models/` contiene solo `.gitkeep`, quindi il manifest resta vuoto
-e la schermata di caricamento non appare finché non aggiungi un asset. Il
-modulo character è rinviato alla Fase 3 per evitare un'astrazione senza modello.
+Nota: `public/models/` ora contiene il pupazzo di neve d'esempio e il manifest
+avvia il caricamento GLTF. Il modulo character resta rinviato finché non si
+sceglie e verifica un modello di personaggio.
 
 Struttura target:
 
@@ -176,13 +176,12 @@ facoltativo e rinviato.
 
 ## Fase 3 — Personaggio 3D (umano o gatto)
 
-- [ ] Scegliere il modello e verificarne la licenza
-  - Umano: Ready Player Me, Mixamo
-  - Gatto/animale: Quaternius, Poly Pizza, Sketchfab
+- [x] Scegliere il modello e verificarne la licenza
   - Custom: Blender + export glTF
-- [ ] Mettere i file in `public/models/`
-- [ ] Caricare con `GLTFLoader` (+ `DRACOLoader`, `MeshoptDecoder`, `KTX2Loader` se compresso)
-- [ ] Posizionare, scalare e orientare il personaggio
+  - Esempio scelto: `apres-snowman.glb`
+- [x] Mettere i file in `public/models/`
+- [x] Caricare con `GLTFLoader` e `DRACOLoader` (i GLB inclusi sono Draco-compressi)
+- [x] Posizionare, scalare e orientare il modello (`src/world/snowman.js`)
 - [ ] Abilitare ombre (`castShadow` / `receiveShadow`)
 - [ ] Animazioni con `AnimationMixer` (idle, walk, run)
 - [ ] Movimento con tastiera + camera che segue

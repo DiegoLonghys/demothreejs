@@ -24,7 +24,7 @@ npm run preview # anteprima della build
     ├── style.css
     ├── assets/
     │   ├── assetManager.js # caricamento glTF + progress
-    │   └── manifest.js   # manifest degli asset (vuoto finché non aggiungi modelli)
+    │   └── manifest.js   # manifest degli asset glTF
     ├── animation/
     │   └── meshAnimations.js # animazioni componibili aggiornate nel loop
     ├── core/
@@ -41,6 +41,7 @@ npm run preview # anteprima della build
     │   └── loading.js
     ├── world/
     │   ├── createWorld.js # compone la scena
+    │   ├── snowman.js    # posiziona, scala e orienta il modello di esempio
     │   ├── environment.js # sky procedurale, fog e PMREM
     │   ├── lights.js     # HemisphereLight + DirectionalLight
     │   ├── terrain.js    # terreno innevato procedurale
@@ -61,12 +62,20 @@ Nella sezione Animazione puoi combinare Spin, Float, Pulse e Sway: Spin usa il
 delta del timer, mentre le altre animazioni sono calcolate in base al tempo
 trascorso.
 
-Il caricatore GLTF e la schermata di caricamento sono pronti per i modelli
-elencati in `src/assets/manifest.js`. Il manifest è vuoto finché non aggiungi un
-asset; in quel caso la schermata mostra il progresso e gli errori di caricamento.
-`AssetManager.loadManifest()` restituisce una mappa dei GLTF caricati; il loro
-posizionamento e la loro integrazione nella scena vengono gestiti quando si
-aggiunge il personaggio nella Fase 3.
+Il primo modello caricato è `apres-snowman.glb`. Il percorso didattico da
+seguire per aggiungerne un altro è:
+
+1. Verifica e registra la licenza e l'attribuzione del modello.
+2. Metti il file in `public/models/`.
+3. Aggiungi un elemento al manifest in `src/assets/manifest.js`. Il manager usa
+   `GLTFLoader` e `DRACOLoader` perché i GLB inclusi usano la compressione Draco.
+4. Recupera il GLTF restituito da `AssetManager.loadManifest()` in `src/main.js`
+   e configura il suo `scene` prima di aggiungerlo al mondo. L'esempio del
+   pupazzo di neve è in `src/world/snowman.js`.
+
+Il caricatore mostra il progresso e segnala gli errori. La licenza del pupazzo
+di neve non è inclusa nei metadati del GLB o nella cronologia del repository:
+va verificata con la fonte originale prima di distribuire il modello.
 
 L'ambiente invernale è procedurale: Sky + PMREM per l'illuminazione, nebbia
 esponenziale, terreno ondulato, props instanziati, ghiaccio trasmissivo e neve

@@ -88,6 +88,6 @@ export const CONFIG = {
     tint: [0.96, 1, 1.04],
   },
   assets: {
-    basePath: "/models/",
+    basePath: "/models",
   },
 };

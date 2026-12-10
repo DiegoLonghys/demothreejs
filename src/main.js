@@ -21,11 +21,11 @@ async function startApplication() {
   const hasAssets = Object.keys(ASSET_MANIFEST).length > 0;
 
   if (hasAssets) loadingUI.show();
-  await assetManager.loadManifest(ASSET_MANIFEST);
+  const assets = await assetManager.loadManifest(ASSET_MANIFEST);
   loadingUI.hide();
 
   const renderer = createRenderer(canvas);
-  const world = createWorld(renderer);
+  const world = createWorld(renderer, assets);
   const camera = createCamera();
   const { controls, setView } = createControls(camera, renderer.domElement);
   const composer = createPostProcessing(renderer, world.scene, camera);

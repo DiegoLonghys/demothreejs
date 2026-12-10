@@ -14,6 +14,9 @@ import { createIce } from "./ice.js";
 import { createLights } from "./lights.js";
 import { createProps } from "./props.js";
 import { createSnow } from "./snow.js";
+import { createSnowman } from "./snowman.js";
+import { createSnowpine } from "./snowpine.js";
+import { createHouse } from "./house.js";
 import { createTerrain } from "./terrain.js";
 import { APP_DEFAULTS } from "../appDefaults.js";
 
@@ -34,7 +37,7 @@ function replaceMeshMaterial(mesh, materialType) {
   previousMaterial.dispose();
 }
 
-export function createWorld(renderer) {
+export function createWorld(renderer, assets) {
   const scene = createScene();
   const environment = createEnvironment(scene, renderer);
   const { hemisphere, ambient, directional } = createLights();
@@ -44,7 +47,9 @@ export function createWorld(renderer) {
   const props = createProps();
   const ice = createIce();
   const snow = createSnow();
-
+  const snowman = createSnowman(assets.snowman);
+  const snowpine = createSnowpine(assets.snowpine);
+  const house = createHouse(assets.house);
   scene.add(
     hemisphere,
     ambient,
@@ -53,7 +58,10 @@ export function createWorld(renderer) {
     props,
     ice,
     snow.flakes,
-    demoMesh
+    snowman,
+    snowpine,
+    house,
+    demoMesh,
   );
 
   function setObject(objectType) {
